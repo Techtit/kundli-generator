@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kundli Generator - Vedic Astrology Birth Chart</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Tooltip styles */
+        .field-inline { display:flex; align-items:center; gap:.35rem; flex-wrap:wrap; }
+        .info-badge { display:inline-block; width:18px; height:18px; line-height:18px; text-align:center; font-size:11px; font-weight:600; border-radius:50%; background:#444; color:#fff; cursor:pointer; position:relative; border:none; }
+        .info-badge:focus { outline:2px solid #2196f3; }
+        .tooltip-panel { position:absolute; z-index:50; min-width:240px; max-width:320px; background:#222; color:#fff; padding:.65rem .75rem; border-radius:6px; font-size:.7rem; line-height:1.1rem; box-shadow:0 4px 14px rgba(0,0,0,.35); top:125%; left:50%; transform:translateX(-50%); display:none; text-align:left; }
+        .tooltip-panel h4 { margin:.1rem 0 .25rem; font-size:.72rem; font-weight:600; }
+        .info-badge[data-open="true"] .tooltip-panel { display:block; }
+        .tooltip-panel::before { content:""; position:absolute; top:-6px; left:50%; transform:translateX(-50%); border:6px solid transparent; border-bottom-color:#222; }
+        @media (hover:hover) { .info-badge:hover .tooltip-panel { display:block; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="title">
+                    <span class="logo-mark" aria-hidden="true">
+                        <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="22" cy="22" r="20" stroke="url(#g1)" stroke-width="2"/>
+                            <circle cx="22" cy="22" r="3" fill="#FFD479"/>
+                            <path d="M22 2 L22 7" stroke="#FFD479" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M22 37 L22 42" stroke="#FFD479" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M2 22 L7 22" stroke="#FFD479" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M37 22 L42 22" stroke="#FFD479" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M10 10 L14 14" stroke="#7EC9F5" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M30 30 L34 34" stroke="#7EC9F5" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M10 34 L14 30" stroke="#7EC9F5" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M30 14 L34 10" stroke="#7EC9F5" stroke-width="2" stroke-linecap="round"/>
+                            <defs>
+                                <radialGradient id="g1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(22 22) rotate(90) scale(20)">
+                                    <stop stop-color="#FFD479"/>
+                                    <stop offset="1" stop-color="#4F5569"/>
+                                </radialGradient>
+                            </defs>
+                        </svg>
+                    </span>
+                    <span class="logo-text">Kundli Generator</span>
+                </h1>
+                <p class="subtitle">Generate your Vedic Astrology Birth Chart with Swiss Ephemeris precision</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Input Form -->
+            <section class="input-section" id="inputSection">
+                <div class="form-container">
+                    <h2 class="section-title">Birth Details</h2>
+                    <form id="kundliForm" class="kundli-form">
+                        <div class="form-group">
+                            <label for="name">Full Name</label>
+                            <input type="text" id="name" name="name" placeholder="Enter your full name" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="date">Date of Birth</label>
+                                <input type="date" id="date" name="date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="time">Time of Birth</label>
+                                <input type="time" id="time" name="time" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="place">Place of Birth</label>
+                            <input type="text" id="place" name="place" placeholder="Enter city, country" required>
+                        </div>
+
+                        <!-- Latitude & Longitude removed: they will be auto-derived from place via geocoding -->
+                        <input type="hidden" id="latitude" name="latitude">
+                        <input type="hidden" id="longitude" name="longitude">
+
+                        <div class="form-group">
+                            <label for="timezone">Timezone</label>
+                            <select id="timezone" name="timezone" required>
+                                <option value="">Select Timezone</option>
+                                <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
+                                <option value="UTC">UTC</option>
+                                <option value="America/New_York">America/New_York (EST)</option>
+                                <option value="America/Los_Angeles">America/Los_Angeles (PST)</option>
+                                <option value="Europe/London">Europe/London (GMT)</option>
+                                <option value="Asia/Tokyo">Asia/Tokyo (JST)</option>
+                                <option value="Australia/Sydney">Australia/Sydney (AEDT)</option>
+                                <option value="AUTO">Auto (from coordinates)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <div class="field-inline">
+                                    <label for="ayanamsa">Ayanamsa</label>
+                                    <button type="button" class="info-badge" aria-label="Ayanamsa help" aria-haspopup="dialog">?
+                                        <span class="tooltip-panel" role="dialog" aria-label="Ayanamsa explanation">
+                                            <h4>Ayanamsa</h4>
+                                            <p>The difference between moving (tropical) and fixed (sidereal) zodiacs caused by Earth's wobble.</p>
+                                            <p>Used to shift planet positions to the sidereal zodiac. Lahiri is the common default.</p>
+                                            <p><strong>Keep Lahiri</strong> unless an astrologer told you another.</p>
+                                        </span>
+                                    </button>
+                                </div>
+                                <select id="ayanamsa" name="ayanamsa">
+                                    <option value="lahiri" selected>Lahiri</option>
+                                    <option value="raman">Raman</option>
+                                    <option value="fagan_bradley">Fagan-Bradley</option>
+                                    <option value="krishnamurti">Krishnamurti</option>
+                                    <option value="djwhal_khul">Djwhal Khul</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <div class="field-inline">
+                                    <label for="node_type">Lunar Node Type</label>
+                                    <button type="button" class="info-badge" aria-label="Lunar node help" aria-haspopup="dialog">?
+                                        <span class="tooltip-panel" role="dialog" aria-label="Lunar node explanation">
+                                            <h4>Lunar Nodes</h4>
+                                            <p>Rahu & Ketu are eclipse points (where Moon crosses Sun's path).</p>
+                                            <p>Mean = smoothed average position (traditional). True = includes small daily wobble.</p>
+                                            <p><strong>Use Mean</strong> if unsure.</p>
+                                        </span>
+                                    </button>
+                                </div>
+                                <select id="node_type" name="node_type">
+                                    <option value="mean" selected>Mean Node</option>
+                                    <option value="true">True Node</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="submit-btn" id="submitBtn">
+                            <i class="fas fa-calculator"></i>
+                            Generate Kundli
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Loading State -->
+            <section class="loading-section" id="loadingSection" style="display: none;">
+                <div class="loading-content">
+                    <div class="loader"></div>
+                    <p>Calculating planetary positions...</p>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <div class="results-container">
+                    <h2 class="section-title">Your Kundli</h2>
+                    
+                    <!-- Birth Details Summary -->
+                    <div class="birth-summary" id="birthSummary">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+
+                    <!-- Chart Visualization -->
+                    <div class="chart-container">
+                        <div class="chart-wrapper">
+                            <canvas id="kundliChart" width="400" height="400"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Charts -->
+                    <section id="charts" class="advanced-charts">
+                        <h3>Alternative Chart Views</h3>
+                        <div class="chart-row">
+                            <div class="chart-block">
+                                <h4>Zodiac Wheel (with Aspects)</h4>
+                                <canvas id="wheelChart" width="420" height="420" aria-label="Zodiac wheel chart"></canvas>
+                            </div>
+                            <div class="chart-block">
+                                <h4>North Indian (Diamond)</h4>
+                                <div id="northIndianChart" class="ni-chart" aria-label="North Indian chart"></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Planetary Positions -->
+                    <div class="planetary-positions" id="planetaryPositions">
+                        <h3>Planetary Positions</h3>
+                        <div class="planets-grid" id="planetsGrid">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Navamsa (D9) -->
+                    <div class="house-information" id="navamsaSection" style="display:none;">
+                        <h3>Navamsa (D9)</h3>
+                        <div class="houses-grid" id="navamsaGrid"></div>
+                    </div>
+
+                    <!-- Vimshottari Dashas -->
+                    <div class="house-information" id="dashaSection" style="display:none;">
+                        <h3>Vimshottari Dashas</h3>
+                        <div class="houses-grid" id="dashaGrid"></div>
+                    </div>
+
+                    <!-- House Information -->
+                    <div class="house-information" id="houseInformation">
+                        <h3>House Cusps</h3>
+                        <div class="houses-grid" id="housesGrid">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        <button class="btn-secondary" onclick="generateNew()">
+                            <i class="fas fa-plus"></i>
+                            Generate New Kundli
+                        </button>
+                        <button class="btn-primary" onclick="downloadChart()">
+                            <i class="fas fa-download"></i>
+                            Download Chart
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Error Section -->
+            <section class="error-section" id="errorSection" style="display: none;">
+                <div class="error-content">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h3>Error</h3>
+                    <p id="errorMessage"></p>
+                    <button class="btn-secondary" onclick="showInputForm()">
+                        <i class="fas fa-arrow-left"></i>
+                        Try Again
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 Kundli Generator. Powered by Swiss Ephemeris.</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+    <style>
+        .advanced-charts { margin-top:2rem; }
+        .chart-row { display:flex; gap:2rem; flex-wrap:wrap; }
+        .chart-block { position:relative; background:#0f1115; padding:1rem; border:1px solid #1f2530; border-radius:8px; }
+        #wheelChart { background:#111; border:1px solid #2c3440; border-radius:8px; }
+        .ni-chart { position:relative; width:340px; height:340px; }
+        .ni-chart svg { width:100%; height:100%; display:block; }
+        .ni-planet { font-size:11px; fill:#fff; text-anchor:middle; font-family: "Inter", sans-serif; }
+    </style>
+</body>
+</html>
